@@ -29,30 +29,21 @@
   if(close)close.addEventListener('click',closeM);
   if(menu)menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeM)});
   document.querySelectorAll('form').forEach(function(f){
-    var area=f.querySelector('textarea#job'),add=f.querySelector('#rnmJobAdd'),file=f.querySelector('#rnmFiles'),prev=f.querySelector('#rnmPreviews');
+    var area=f.querySelector('textarea#job'),add=f.querySelector('#rnmJobAdd'),file=f.querySelector('#rnmFiles'),prev=f.querySelector('#rnmPreviews'),hint=f.querySelector('.rnm-hint');
     if(!area)return;
-    var supportsDT=!!(window.DataTransfer);
-    var dt=supportsDT?new DataTransfer():null;
-    var picked=supportsDT?null:[];
-    function allFiles(){return dt?Array.from(dt.files):picked}
+    var picked=[];
+    var hintReset=function(){if(hint){hint.textContent='Photos attach to your text.';hint.style.color=''}};
     function paint(){
       if(!prev)return;
       prev.innerHTML='';
-      allFiles().forEach(function(pic,k){
+      picked.forEach(function(pic,k){
         var item=document.createElement('div');item.className='rnm-thumb';
         var img=document.createElement('img');img.src=URL.createObjectURL(pic);img.alt=pic.name||'photo';
         var del=document.createElement('button');del.type='button';del.className='rnm-del';del.setAttribute('aria-label','Remove photo');del.textContent='\u00d7';
-        del.addEventListener('click',function(){
-          if(dt){
-            var nd=new DataTransfer();
-            allFiles().forEach(function(fi,i){if(i!==k)nd.items.add(fi)});
-            dt=nd;
-          }else{picked.splice(k,1)}
-          paint();
-        });
+        del.addEventListener('click',function(){picked.splice(k,1);paint()});
         item.appendChild(img);item.appendChild(del);prev.appendChild(item);
       });
-      prev.style.display=allFiles().length?'flex':'none';
+      prev.style.display=picked.length?'flex':'none';
     }
     function autogrow(){
       area.style.height='auto';
@@ -66,10 +57,7 @@
       add.addEventListener('click',function(){file.click()});
       file.addEventListener('change',function(){
         var list=file.files;
-        for(var i=0;i<list.length;i++){
-          if(dt)dt.items.add(list[i]);
-          else picked.push(list[i]);
-        }
+        for(var i=0;i<list.length;i++){picked.push(list[i])}
         paint();
       });
     }
@@ -77,13 +65,18 @@
       e.preventDefault();
       var d=new FormData(f);
       var body='Hi, this is '+String(d.get('name')||'').trim()+' in '+String(d.get('city')||'').trim()+'. '+String(d.get('job')||'').trim()+'. Call me at '+String(d.get('phone')||'').trim()+'.';
-      var files=allFiles().filter(function(a){return a.type.indexOf('image/')===0||a.type.indexOf('video/')===0});
-      if(files.length&&navigator.share&&navigator.canShare&&navigator.canShare({files:files})){
-        navigator.share({files:files,text:body}).catch(function(err){
-          if(!(err&&err.name==='AbortError')){window.location.href='sms:+15017444138?body='+encodeURIComponent(body+' Sending '+files.length+' photo(s) by text.')}
+      var photos=picked.filter(function(a){return a.type.indexOf('image/')===0||a.type.indexOf('video/')===0});
+      var canShare=photos.length&&navigator.share&&navigator.canShare&&navigator.canShare({files:photos});
+      function note(msg){if(hint){hint.textContent=msg;hint.style.color='#c8f53a';setTimeout(hintReset,7000)}}
+      if(canShare){
+        note('iPhone: tap Messages in the share sheet to send your photo with the text.');
+        navigator.share({files:photos,text:body}).catch(function(err){
+          if(err&&err.name==='AbortError'){note('Share cancelled, nothing was sent.');return}
+          note('Could not attach here. Opening text instead.');
+          window.location.href='sms:+15017444138?body='+encodeURIComponent(body+' Sending '+photos.length+' photo(s) by text.');
         });
       }else{
-        if(files.length){body+=' Sending '+files.length+' photo(s) by text.'}
+        if(photos.length){body+=' Sending '+photos.length+' photo(s) by text.'}
         window.location.href='sms:+15017444138?body='+encodeURIComponent(body);
       }
     });

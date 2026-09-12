@@ -92,6 +92,10 @@
 @media (max-width: 767px) {
   #rnmBtn { display: inline-flex; }
   #rnmMenuHead { align-items: flex-start; }
+
+  /* Header Text/Call buttons are redundant with the sticky bar on mobile */
+  header .btn { display: none !important; }
+
   #rnmBar {
     display: grid;
     grid-template-columns: 1fr 1fr;

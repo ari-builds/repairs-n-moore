@@ -29,12 +29,39 @@
   if(close)close.addEventListener('click',closeM);
   if(menu)menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeM)});
   document.querySelectorAll('form').forEach(function(f){
+    var add=f.querySelector('#rnmJobAdd'),file=f.querySelector('#rnmFiles'),prev=f.querySelector('#rnmPreviews');
+    var picked=[];
+    function paint(){
+      prev.innerHTML='';
+      picked.forEach(function(pic,k){
+        var item=document.createElement('div');item.className='rnm-thumb';
+        var img=document.createElement('img');img.src=URL.createObjectURL(pic);img.alt=pic.name||'photo';
+        var del=document.createElement('button');del.type='button';del.className='rnm-del';del.setAttribute('aria-label','Remove photo');del.textContent='\u00d7';
+        del.addEventListener('click',function(){picked.splice(k,1);paint()});
+        item.appendChild(img);item.appendChild(del);prev.appendChild(item);
+      });
+      prev.style.display=picked.length?'flex':'none';
+    }
+    if(add&&file){
+      add.addEventListener('click',function(){file.click()});
+      file.addEventListener('change',function(){Array.prototype.forEach.call(file.files,function(a){picked.push(a)});file.value='';paint()});
+    }
     f.addEventListener('submit',function(e){
       e.preventDefault();
       var d=new FormData(f);
-      var n=String(d.get('name')||'').trim(),p=String(d.get('phone')||'').trim(),c=String(d.get('city')||'').trim(),j=String(d.get('job')||'').trim();
-      var body='Hi, this is '+n+(c?' in '+c:'')+'. '+j+(p?' Call me at '+p+'.':'');
-      window.location.href='sms:+15017444138?body='+encodeURIComponent(body);
+      var body='Hi, this is '+String(d.get('name')||'').trim()+' in '+String(d.get('city')||'').trim()+'. '+String(d.get('job')||'').trim()+'. Call me at '+String(d.get('phone')||'').trim()+'.';
+      var images=[];
+      if(picked.length&&navigator.share&&navigator.canShare){
+        images=picked.filter(function(a){return a.type.indexOf('image/')===0||a.type.indexOf('video/')===0});
+      }
+      if(images.length&&navigator.share&&navigator.canShare({files:images})){
+        navigator.share({files:images,text:body}).catch(function(err){
+          if(!(err&&err.name==='AbortError')){window.location.href='sms:+15017444138?body='+encodeURIComponent(body+' Sending '+picked.length+' photo(s) or file(s) by text.')}
+        });
+      }else{
+        if(picked.length){body+=' Sending '+picked.length+' photo(s) or file(s) by text.'}
+        window.location.href='sms:+15017444138?body='+encodeURIComponent(body);
+      }
     });
   });
 })();

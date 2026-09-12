@@ -137,13 +137,39 @@
   form .btn { width: 100%; justify-content: center; }
 }
 
-/* Photo attachment button + previews (all devices) */
-.rnm-field { position: relative; }
-.rnm-field textarea { padding-bottom: 5rem; resize: vertical; }
+/* Photo attachment: bordered shell, textarea on top, + button below it (iMessage style) */
+.rnm-shell {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .8rem .9rem;
+  background: #0e120c;
+  border: 1px solid #f3f5ee24;
+  border-radius: .7rem;
+  width: 100%;
+}
+.rnm-shell:focus-within { outline: 2px solid var(--lime); outline-offset: 1px; }
+.rnm-shell textarea {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  resize: none;
+  overflow-y: auto;
+  min-height: 6.5rem;
+  max-height: 14rem;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+}
+.rnm-shell textarea:focus { outline: none; }
+.rnm-tools {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.rnm-hint { font-size: .78rem; color: var(--muted); }
 .rnm-add {
-  position: absolute;
-  left: .95rem;
-  bottom: .9rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -154,10 +180,10 @@
   background: #14190e;
   color: var(--lime);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  flex-shrink: 0;
   transition: transform .15s ease, background .15s ease, color .15s ease;
 }
-.rnm-add:hover { transform: scale(1.06); background: var(--lime); color: #11150c; }
+.rnm-add:hover { transform: scale(1.05); background: var(--lime); color: #11150c; }
 
 #rnmPreviews {
   display: flex;
@@ -199,6 +225,5 @@
 }
 @media (max-width: 767px) {
   .rnm-thumb { width: 5.25rem; height: 5.25rem; }
-  .rnm-add { width: 3.5rem; height: 3.5rem; left: .85rem; bottom: .85rem; }
-  .rnm-field textarea { padding-bottom: 5.25rem; }
+  .rnm-add { width: 3.5rem; height: 3.5rem; }
 }

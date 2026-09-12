@@ -1,0 +1,134 @@
+/* Mobile UI pass - Repairs N' Moore mirror */
+
+/* Hamburger button */
+#rnmBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border: 1px solid #f3f5ee38;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#rnmBtn:hover { border-color: var(--lime); }
+
+/* Full-screen menu */
+#rnmMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  flex-direction: column;
+  background: #0b0d0a;
+  padding: 1.25rem 1.75rem 2rem;
+  overflow: auto;
+}
+#rnmMenu.open { display: flex; }
+#rnmMenuHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#rnmMenuTitle {
+  font-family: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .02em;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+#rnmClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border: 1px solid #f3f5ee38;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+#rnmMenuLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 3.5rem;
+}
+#rnmMenuLinks a {
+  font-family: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+#rnmMenuLinks a:hover { color: var(--lime); }
+#rnmMenuCta {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .7rem;
+}
+#rnmMenuCta .btn { width: 100%; min-height: 3.2rem; }
+#rnmMenuPhone {
+  margin-top: 1.6rem;
+  font-family: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Sticky bottom call/text bar (mobile only) */
+#rnmBar { display: none; }
+
+@media (max-width: 767px) {
+  #rnmBtn { display: inline-flex; }
+  #rnmMenuHead { align-items: flex-start; }
+  #rnmBar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: .65rem .9rem calc(.65rem + env(safe-area-inset-bottom));
+    background: rgba(11, 13, 10, .94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  #rnmBar .btn { width: 100%; min-height: 3.1rem; }
+  body { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+  body.rnm-locked { overflow: hidden; }
+
+  /* Bigger page titles so they dominate the screen like the desktop */
+  main h1 {
+    font-size: clamp(2.6rem, 13.5vw, 3.9rem);
+    line-height: .95;
+    letter-spacing: .015em;
+  }
+
+  /* Section + card headings keep the natural hierarchy but slightly larger */
+  h2.font-display { font-size: clamp(2rem, 8.6vw, 2.55rem); }
+
+  /* Hero CTAs: full-width, easier to tap */
+  .rnm-cta .btn { flex: 1 1 100%; justify-content: center; }
+
+  /* Trust strip: room to breathe in 2 cols */
+  .rnm-stats .font-display { font-size: 1.15rem; line-height: 1.2; }
+
+  /* Big phone number never overflows */
+  .rnm-phone { font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1.05; }
+
+  /* Contact form button full width */
+  form .btn { width: 100%; justify-content: center; }
+}
